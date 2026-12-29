@@ -20,10 +20,10 @@ export default class PayloadSender {
         let file: fs.File | null = null;
 
         try {
-            file = fs.openSync(filePath, fs.OpenMode.READ_ONLY);
-            let stat = fs.statSync(file.fd);
-            let buffer = new ArrayBuffer(stat.size);
-            fs.readSync(file.fd, buffer);
+            file = await fs.open(filePath, fs.OpenMode.READ_ONLY);
+            const stat: fs.Stat = await fs.stat(file.fd);
+            const buffer: ArrayBuffer = new ArrayBuffer(stat.size);
+            await fs.read(file.fd, buffer);
 
             Logger.info(PayloadSender.LOG_TAG, `成功读取文件，大小: ${stat.size} 字节`);
 
@@ -79,7 +79,7 @@ export default class PayloadSender {
         } finally {
             if (file) {
                 try {
-                    fs.closeSync(file);
+                    await fs.close(file);
                 } catch (error) {
                     const err = error as BusinessError;
                     Logger.error(PayloadSender.LOG_TAG, `关闭文件异常: Code: ${err.code}, Message: ${err.message}`);
